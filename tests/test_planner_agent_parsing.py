@@ -34,6 +34,7 @@ class TestPlannerAgentParsing(unittest.TestCase):
         self.agent.logger = MagicMock()
         self.agent.agents = {
             "coder": MagicMock(),
+            "website": MagicMock(),
             "file": MagicMock(),
             "web": MagicMock(),
             "casual": MagicMock()

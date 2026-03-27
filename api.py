@@ -16,7 +16,7 @@ import uuid
 
 from sources.llm_provider import Provider
 from sources.interaction import Interaction
-from sources.agents import CasualAgent, CoderAgent, FileAgent, PlannerAgent, BrowserAgent
+from sources.agents import CasualAgent, CoderAgent, WebsiteBuilderAgent, FileAgent, PlannerAgent, BrowserAgent
 from sources.browser import Browser, create_driver
 from sources.utility import pretty_print
 from sources.logger import Logger
@@ -110,6 +110,11 @@ def initialize_system():
         CoderAgent(
             name="coder",
             prompt_path=f"prompts/{personality_folder}/coder_agent.txt",
+            provider=provider, verbose=False
+        ),
+        WebsiteBuilderAgent(
+            name="website",
+            prompt_path=f"prompts/{personality_folder}/website_agent.txt",
             provider=provider, verbose=False
         ),
         FileAgent(

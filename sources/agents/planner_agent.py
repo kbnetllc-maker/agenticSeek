@@ -3,6 +3,7 @@ from typing import List, Tuple, Type, Dict
 from sources.utility import pretty_print, animate_thinking
 from sources.agents.agent import Agent
 from sources.agents.code_agent import CoderAgent
+from sources.agents.website_agent import WebsiteBuilderAgent
 from sources.agents.file_agent import FileAgent
 from sources.agents.browser_agent import BrowserAgent
 from sources.agents.casual_agent import CasualAgent
@@ -24,6 +25,7 @@ class PlannerAgent(Agent):
         self.browser = browser
         self.agents = {
             "coder": CoderAgent(name, "prompts/base/coder_agent.txt", provider, verbose=False),
+            "website": WebsiteBuilderAgent(name, "prompts/base/website_agent.txt", provider, verbose=False),
             "file": FileAgent(name, "prompts/base/file_agent.txt", provider, verbose=False),
             "web": BrowserAgent(name, "prompts/base/browser_agent.txt", provider, verbose=False, browser=browser),
             "casual": CasualAgent(name, "prompts/base/casual_agent.txt", provider, verbose=False)

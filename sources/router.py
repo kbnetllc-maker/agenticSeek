@@ -145,6 +145,8 @@ class AgentRouter:
             ("Use a MCP to send an email to my boss", "LOW"),
             ("Could you use a MCP to find the latest news on climate change?", "LOW"),
             ("Create a simple HTML page with CSS styling", "LOW"),
+            ("Build a landing page for my company with brand colors and hero section", "LOW"),
+            ("Design a static website for a bakery with warm pastel styling", "LOW"),
             ("Use file.txt and then use it to ...", "HIGH"),
             ("Yo, what’s good? Find my ‘mixtape.mp3’ real quick", "LOW"),
             ("Can you follow the readme and install the project", "HIGH"),
@@ -350,6 +352,18 @@ class AgentRouter:
             ("can you find research.pdf in my drive", "files"),
             ("hi", "talk"),
             ("hello", "talk"),
+            ("Build a landing page for Aurora Dental with a clean medical blue-and-white design", "website"),
+            ("Create a marketing website for GreenLeaf Landscaping, earthy tones and bold typography", "website"),
+            ("Make a one-page site for Studio Noir photography, dark minimal aesthetic", "website"),
+            ("Design a company homepage for Acme Robotics; futuristic, neon accents on dark background", "website"),
+            ("I need a static site for River Cafe: warm pastel, serif headings, single scrolling page", "website"),
+            ("Generate a portfolio website for Jane Chen UX consultant; Swiss style, lots of whitespace", "website"),
+            ("Build me an AI product landing page for PromptForge Inc.; glassmorphism and purple gradient", "website"),
+            ("Create pages for Bloom Florist: floral brand, soft pinks and greens, responsive", "website"),
+            ("Website for Northwind Analytics: corporate, trustworthy, navy and gold", "website"),
+            ("Landing page only: company is Volt EV Chargers, design is brutalist high-contrast", "website"),
+            ("Autonomously create the full HTML/CSS for my startup Cobalt Security's homepage", "website"),
+            ("Multi-section landing for FitPath coaching; energetic, orange and charcoal", "website"),
         ]
         random.shuffle(few_shots)
         texts = [text for text, _ in few_shots]
