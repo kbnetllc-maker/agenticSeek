@@ -812,6 +812,37 @@ class Browser:
         script = self.load_js("inject_safety_script.js")
         input_elements = self.driver.execute_script(script)
 
+
+class LazyBrowser:
+    """
+    Defers Chrome/Selenium until the first real browser operation.
+    Frees RAM at startup so Ollama/local LLMs are more likely to load.
+    """
+
+    def __init__(self, headless: bool, stealth_mode: bool, lang: str, anticaptcha_manual_install: bool):
+        self._impl = None
+        self._headless = headless
+        self._stealth_mode = stealth_mode
+        self._lang = lang
+        self._anticaptcha_manual_install = anticaptcha_manual_install
+
+    def _ensure(self) -> "Browser":
+        if self._impl is None:
+            pretty_print("Starting browser (first web/planner task that needs it)...", color="status")
+            self._impl = Browser(
+                create_driver(
+                    headless=self._headless,
+                    stealth_mode=self._stealth_mode,
+                    lang=self._lang,
+                ),
+                anticaptcha_manual_install=self._anticaptcha_manual_install,
+            )
+        return self._impl
+
+    def __getattr__(self, name):
+        return getattr(self._ensure(), name)
+
+
 if __name__ == "__main__":
     driver = create_driver(headless=False, stealth_mode=True, crx_path="../crx/nopecha.crx")
     browser = Browser(driver, anticaptcha_manual_install=True)

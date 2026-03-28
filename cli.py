@@ -8,7 +8,7 @@ import asyncio
 from sources.llm_provider import Provider
 from sources.interaction import Interaction
 from sources.agents import Agent, CoderAgent, WebsiteBuilderAgent, CasualAgent, FileAgent, PlannerAgent, BrowserAgent, McpAgent
-from sources.browser import Browser, create_driver
+from sources.browser import Browser, LazyBrowser, create_driver
 from sources.utility import pretty_print
 
 import warnings
@@ -28,10 +28,21 @@ async def main():
                         server_address=config["MAIN"]["provider_server_address"],
                         is_local=config.getboolean('MAIN', 'is_local'))
 
-    browser = Browser(
-        create_driver(headless=config.getboolean('BROWSER', 'headless_browser'), stealth_mode=stealth_mode, lang=languages[0]),
-        anticaptcha_manual_install=stealth_mode
-    )
+    headless = config.getboolean('BROWSER', 'headless_browser')
+    lazy_browser = config.getboolean('BROWSER', 'lazy_browser', fallback=False)
+    if lazy_browser:
+        browser = LazyBrowser(
+            headless=headless,
+            stealth_mode=stealth_mode,
+            lang=languages[0],
+            anticaptcha_manual_install=stealth_mode,
+        )
+        pretty_print("Lazy browser: Chrome starts only when web/planner needs it (saves RAM).", color="status")
+    else:
+        browser = Browser(
+            create_driver(headless=headless, stealth_mode=stealth_mode, lang=languages[0]),
+            anticaptcha_manual_install=stealth_mode,
+        )
 
     agents = [
         CasualAgent(name=config["MAIN"]["agent_name"],

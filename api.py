@@ -17,7 +17,7 @@ import uuid
 from sources.llm_provider import Provider
 from sources.interaction import Interaction
 from sources.agents import CasualAgent, CoderAgent, WebsiteBuilderAgent, FileAgent, PlannerAgent, BrowserAgent
-from sources.browser import Browser, create_driver
+from sources.browser import Browser, LazyBrowser, create_driver
 from sources.utility import pretty_print
 from sources.logger import Logger
 from sources.schemas import QueryRequest, QueryResponse
@@ -95,11 +95,21 @@ def initialize_system():
     )
     logger.info(f"Provider initialized: {provider.provider_name} ({provider.model})")
 
-    browser = Browser(
-        create_driver(headless=headless, stealth_mode=stealth_mode, lang=languages[0]),
-        anticaptcha_manual_install=stealth_mode
-    )
-    logger.info("Browser initialized")
+    lazy_browser = config.getboolean('BROWSER', 'lazy_browser', fallback=False)
+    if lazy_browser:
+        browser = LazyBrowser(
+            headless=headless,
+            stealth_mode=stealth_mode,
+            lang=languages[0],
+            anticaptcha_manual_install=stealth_mode,
+        )
+        logger.info("Lazy browser enabled (Chrome deferred until first web/planner use)")
+    else:
+        browser = Browser(
+            create_driver(headless=headless, stealth_mode=stealth_mode, lang=languages[0]),
+            anticaptcha_manual_install=stealth_mode
+        )
+        logger.info("Browser initialized")
 
     agents = [
         CasualAgent(
