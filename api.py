@@ -150,7 +150,8 @@ def initialize_system():
         tts_enabled=config.getboolean('MAIN', 'speak'),
         stt_enabled=config.getboolean('MAIN', 'listen'),
         recover_last_session=config.getboolean('MAIN', 'recover_last_session'),
-        langs=languages
+        langs=languages,
+        light_router=config.getboolean('MAIN', 'light_router', fallback=False),
     )
     logger.info("Interaction initialized")
     return interaction

@@ -20,15 +20,22 @@ class AgentRouter:
     """
     AgentRouter is a class that selects the appropriate agent based on the user query.
     """
-    def __init__(self, agents: list, supported_language: List[str] = ["en", "fr", "zh"]):
+    def __init__(self, agents: list, supported_language: List[str] = ["en", "fr", "zh"], light_router: bool = False):
         self.agents = agents
+        self.light_router = light_router
         self.logger = Logger("router.log")
         self.lang_analysis = LanguageUtility(supported_language=supported_language)
-        self.pipelines = self.load_pipelines()
-        self.talk_classifier = self.load_llm_router()
-        self.complexity_classifier = self.load_llm_router()
-        self.learn_few_shots_tasks()
-        self.learn_few_shots_complexity()
+        if light_router:
+            self.pipelines = None
+            self.talk_classifier = None
+            self.complexity_classifier = None
+            pretty_print("Light router: skipping BART + llm_router models (saves several GB RAM).", color="status")
+        else:
+            self.pipelines = self.load_pipelines()
+            self.talk_classifier = self.load_llm_router()
+            self.complexity_classifier = self.load_llm_router()
+            self.learn_few_shots_tasks()
+            self.learn_few_shots_complexity()
         self.asked_clarify = False
     
     def load_pipelines(self) -> Dict[str, Type[pipeline]]:
@@ -442,6 +449,49 @@ class AgentRouter:
         pretty_print(f"Failed to estimate the complexity of the text.", color="failure")
         return "LOW"
     
+    def _agent_by_role(self, role: str) -> Agent:
+        for agent in self.agents:
+            if agent.role == role:
+                return agent
+        for agent in self.agents:
+            if agent.role == "talk":
+                return agent
+        return self.agents[0]
+
+    def _select_agent_keyword(self, text: str) -> Agent:
+        """Fast routing without ML models (for low-RAM machines)."""
+        t = text.lower()
+        site_kw = (
+            "static site", "static website", "landing page", "website for", "sites/",
+            "index.html", "html and css", "homepage for", "one-page site", "one page site",
+            "build a site", "build a website", "css only", "marketing site", "portfolio site",
+            "multi-section static", "corporate site",
+        )
+        if any(k in t for k in site_kw):
+            return self._agent_by_role("website")
+        web_kw = (
+            "search the web", "browse the web", "look up online", "on the internet",
+            "google for", "find online", "latest news on", "search online",
+        )
+        if any(k in t for k in web_kw):
+            return self._agent_by_role("web")
+        file_kw = (
+            "find file", "locate file", "find a file", "my drive", "folder named",
+            "downloads folder", "documents folder", "organize my", "rename all",
+            "list all .", "search my drive",
+        )
+        if any(k in t for k in file_kw):
+            return self._agent_by_role("files")
+        code_kw = (
+            "python script", "bash script", "write a function", "debug this", "compile",
+            "javascript", "typescript", "golang", "write code", "snippet",
+        )
+        if any(k in t for k in code_kw):
+            return self._agent_by_role("code")
+        if len(t.strip()) <= 24 and t.count(" ") <= 4:
+            return self._agent_by_role("talk")
+        return self._agent_by_role("code")
+
     def find_planner_agent(self) -> Agent:
         """
         Find the planner agent.
@@ -469,6 +519,10 @@ class AgentRouter:
         lang = self.lang_analysis.detect_language(text)
         text = self.find_first_sentence(text)
         text = self.lang_analysis.translate(text, lang)
+        if self.light_router:
+            agent = self._select_agent_keyword(text)
+            pretty_print(f"Selected agent: {agent.agent_name} (roles: {agent.role})", color="warning")
+            return agent
         labels = [agent.role for agent in self.agents]
         complexity = self.estimate_complexity(text)
         if complexity == "HIGH":
